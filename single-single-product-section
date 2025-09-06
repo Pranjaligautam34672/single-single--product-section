@@ -1,0 +1,566 @@
+{% schema %}
+{
+  "name": "dynamic product section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "MOST LOVED NAILS"
+    },
+    {
+      "type": "url",
+      "id": "shop_all_link",
+      "label": "Shop All Button Link"
+    },
+    {
+      "type": "text",
+      "id": "shop_all_text",
+      "label": "Shop All Button Text",
+      "default": "SHOP ALL"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "Bestseller Badge Background",
+      "default": "#f4e3f9"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Bestseller Badge Text Color",
+      "default": "#8c1d8c"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_card",
+      "name": "Product Card",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "hover_image",
+          "label": "Hover Image"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_quick_add",
+          "label": "Show Quick Add Button",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_bestseller",
+          "label": "Show Bestseller Tag",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "dynamic product section",
+      "category": "Custom",
+      "blocks": []
+    }
+  ]
+}
+{% endschema %}
+
+<section class="most-loved-nails page-width">
+  <h2 class="section-title">{{ section.settings.section_title }}</h2>
+  <div class="product-grid">
+    {% for block in section.blocks %}
+      {% assign product = block.settings.product %}
+      {% if product != blank %}
+        <div class="product-card">
+          {% if block.settings.show_bestseller %}
+            <span class="bestseller-badge" style="background-color: {{ section.settings.badge_color }}; color: {{ section.settings.badge_text_color }};">
+              Bestseller
+            </span>
+          {% endif %}
+          <div class="product-image-wrapper">
+            <a href="{{ product.url }}">
+              <img 
+                src="{{ product.featured_image | image_url: width: 600 }}" 
+                alt="{{ product.title }}" 
+                class="main-image">
+              {% if block.settings.hover_image != blank %}
+                <img 
+                  src="{{ block.settings.hover_image | image_url: width: 600 }}" 
+                  alt="Hover image for {{ product.title }}" 
+                  class="hover-image">
+              {% endif %}
+            </a>
+            {% if block.settings.show_quick_add %}
+              <div class="quick-add">
+                <a href="{{ product.url }}" class="quick-add-button">+ QUICK ADD</a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="product-info">
+            <p class="product-title">{{ product.title }}</p>
+            <p class="product-price">{{ product.price | money }}</p>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if section.settings.shop_all_link != blank %}
+    <div class="shop-all-button">
+      <a href="{{ section.settings.shop_all_link }}" class="button">{{ section.settings.shop_all_text }}</a>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+.most-loved-nails {
+  text-align: center;
+  padding: 0px 20px;
+  padding-bottom:30px;
+}
+
+.section-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 40px;
+}
+
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+}
+
+.product-card {
+  width: 400px;
+  position: relative;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+
+.product-image-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-image-wrapper img {
+  width: 100%;
+  display: block;
+  transition: opacity 0.3s ease;
+}
+
+.product-image-wrapper .hover-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.product-image-wrapper:hover .hover-image {
+  opacity: 1;
+}
+
+.product-image-wrapper:hover .main-image {
+  opacity: 0;
+}
+
+.quick-add {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+/* Hide Quick Add button by default */
+.quick-add-button {
+  display: none;
+  background-color: #EFB7F9;
+  color: white;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+  width: 100%;
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+/* Show button only when hovering over the product card */
+.product-card:hover .quick-add-button {
+  display: inline-block;
+}
+
+/* Button hover effect */
+.quick-add-button:hover {
+  background-color: #000;
+}
+
+
+.quick-add-button {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+}
+
+.product-card:hover .quick-add-button {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+.product-info {
+  margin-top: 15px;
+}
+
+.product-title {
+    font-weight: 700;
+    margin-bottom: 0px;
+    color: #000;
+    font-size: 16px;
+    font-family: 'Bricolage Grotesque';
+}
+.product-price {
+    color: #000;
+    font-size: 16px;
+    font-family: 'DM Sans';
+    margin: 0px;
+}
+
+.shop-all-button {
+  margin-top: 40px;
+}
+
+.shop-all-button .button {
+  background-color: black;
+  color: white;
+  padding: 12px 30px;
+  text-decoration: none;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+
+.product-image-wrapper {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 500px; /* Set your desired fixed height */
+}
+{% schema %}
+{
+  "name": "dynamic product section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "MOST LOVED NAILS"
+    },
+    {
+      "type": "url",
+      "id": "shop_all_link",
+      "label": "Shop All Button Link"
+    },
+    {
+      "type": "text",
+      "id": "shop_all_text",
+      "label": "Shop All Button Text",
+      "default": "SHOP ALL"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "Bestseller Badge Background",
+      "default": "#f4e3f9"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Bestseller Badge Text Color",
+      "default": "#8c1d8c"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_card",
+      "name": "Product Card",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "hover_image",
+          "label": "Hover Image"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_quick_add",
+          "label": "Show Quick Add Button",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_bestseller",
+          "label": "Show Bestseller Tag",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "dynamic product section",
+      "category": "Custom",
+      "blocks": []
+    }
+  ]
+}
+{% endschema %}
+
+<section class="most-loved-nails page-width">
+  <h2 class="section-title">{{ section.settings.section_title }}</h2>
+  <div class="product-grid">
+    {% for block in section.blocks %}
+      {% assign product = block.settings.product %}
+      {% if product != blank %}
+        <div class="product-card">
+          {% if block.settings.show_bestseller %}
+            <span class="bestseller-badge" style="background-color: {{ section.settings.badge_color }}; color: {{ section.settings.badge_text_color }};">
+              Bestseller
+            </span>
+          {% endif %}
+          <div class="product-image-wrapper">
+            <a href="{{ product.url }}">
+              <img 
+                src="{{ product.featured_image | image_url: width: 600 }}" 
+                alt="{{ product.title }}" 
+                class="main-image">
+              {% if block.settings.hover_image != blank %}
+                <img 
+                  src="{{ block.settings.hover_image | image_url: width: 600 }}" 
+                  alt="Hover image for {{ product.title }}" 
+                  class="hover-image">
+              {% endif %}
+            </a>
+            {% if block.settings.show_quick_add %}
+              <div class="quick-add">
+                <a href="{{ product.url }}" class="quick-add-button">+ QUICK ADD</a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="product-info">
+            <p class="product-title">{{ product.title }}</p>
+            <p class="product-price">{{ product.price | money }}</p>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if section.settings.shop_all_link != blank %}
+    <div class="shop-all-button">
+      <a href="{{ section.settings.shop_all_link }}" class="button">{{ section.settings.shop_all_text }}</a>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+.most-loved-nails {
+  text-align: center;
+  padding: 0px 20px;
+  padding-bottom:30px;
+}
+
+.section-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 40px;
+}
+
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+}
+
+.product-card {
+  width: 400px;
+  position: relative;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+
+.product-image-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-image-wrapper img {
+  width: 100%;
+  display: block;
+  transition: opacity 0.3s ease;
+}
+
+.product-image-wrapper .hover-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.product-image-wrapper:hover .hover-image {
+  opacity: 1;
+}
+
+.product-image-wrapper:hover .main-image {
+  opacity: 0;
+}
+
+.quick-add {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+/* Hide Quick Add button by default */
+.quick-add-button {
+  display: none;
+  background-color: #EFB7F9;
+  color: white;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+  width: 100%;
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+/* Show button only when hovering over the product card */
+.product-card:hover .quick-add-button {
+  display: inline-block;
+}
+
+/* Button hover effect */
+.quick-add-button:hover {
+  background-color: #000;
+}
+
+
+.quick-add-button {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+}
+
+.product-card:hover .quick-add-button {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+.product-info {
+  margin-top: 15px;
+}
+
+.product-title {
+    font-weight: 700;
+    margin-bottom: 0px;
+    color: #000;
+    font-size: 16px;
+    font-family: 'Bricolage Grotesque';
+}
+.product-price {
+    color: #000;
+    font-size: 16px;
+    font-family: 'DM Sans';
+    margin: 0px;
+}
+
+.shop-all-button {
+  margin-top: 40px;
+}
+
+.shop-all-button .button {
+  background-color: black;
+  color: white;
+  padding: 12px 30px;
+  text-decoration: none;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+
+.product-image-wrapper {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 500px; /* Set your desired fixed height */
+}
+
+.product-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.3s ease;
+}
+
+.bestseller-badge {
+    position: absolute;
+    top: 5%;
+    left: 8%;
+    font-size: 14px;
+    padding: 5px 10px;
+    font-weight: 600;
+    border: 1px solid currentColor;
+    border-radius: 0px;
+    z-index: 1;
+    font-family: 'DM Sans';
+}
+
+</style>
+
+.product-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.3s ease;
+}
+
+.bestseller-badge {
+    position: absolute;
+    top: 5%;
+    left: 8%;
+    font-size: 14px;
+    padding: 5px 10px;
+    font-weight: 600;
+    border: 1px solid currentColor;
+    border-radius: 0px;
+    z-index: 1;
+    font-family: 'DM Sans';
+}
+
+</style>
